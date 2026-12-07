@@ -37,20 +37,29 @@ async function sendBinaryResult(ws, id, result) {
 	sendJson(ws, { id, type: 'binaryEnd', ok: true });
 }
 
+function clearUploadTimer(ws) { clearTimeout(ws.uploadTimer); ws.uploadTimer = undefined; }
+function armUploadTimer(ws) {
+	clearUploadTimer(ws);
+	ws.uploadTimer = setTimeout(() => { if (ws.upload?.stream) ws.upload.stream.destroy(Error('Upload timed out')); ws.terminate(); }, 60_000);
+}
+
 function beginBufferedUpload(ws, request, finish) {
 	const size = parseSize(request.size);
 	if (size > MAX_SMALL_UPLOAD) throw new Error('Upload is too large for this operation');
 	ws.upload = { id: request.id, size, received: 0, chunks: [], finish };
+	armUploadTimer(ws);
 	sendJson(ws, { id: request.id, type: 'ready', ok: true });
 }
 
 async function beginObjectUpload(ws, request) {
 	const size = parseSize(request.size);
-	const upload = storage.createObjectUpload(request.projectId, request.objectId, size);
+	const upload = storage.createObjectUpload(request.projectId, request.objectId, size, request.nativeToken, request.transactionId);
 	upload.completion.catch(() => undefined);
 	await upload.ready;
+	if (ws.readyState !== 1) { upload.stream.destroy(new Error('WebSocket closed')); return; }
 	ws.upload = { id: request.id, size, received: 0,
 		stream: upload.stream, completion: upload.completion };
+	armUploadTimer(ws);
 	sendJson(ws, { id: request.id, type: 'ready', ok: true });
 }
 
@@ -59,10 +68,11 @@ async function finishUpload(ws, request) {
 	if (!upload || upload.id !== request.id) throw new Error('No matching binary upload');
 	if (upload.received !== upload.size) throw new Error('Binary size does not match request');
 	ws.upload = null;
+	clearUploadTimer(ws);
 	if (upload.stream) {
 		upload.stream.end();
-		await upload.completion;
-		sendJson(ws, { id: request.id, type: 'result', ok: true });
+		const result = await upload.completion;
+		sendJson(ws, { id: request.id, type: 'result', ok: true, ...(result ?? {}) });
 		return;
 	}
 	const result = await upload.finish(Buffer.concat(upload.chunks, upload.received));
@@ -84,7 +94,30 @@ async function handleRequest(ws, request) {
 		case 'hello':
 			sendJson(ws, { id: request.id, type: 'result', ok: true,
 				protocol: 'texlyre-storage', version: 1,
-				chunkSize: CHUNK_SIZE, maxBufferedSize: MAX_SMALL_UPLOAD });
+				chunkSize: CHUNK_SIZE, maxBufferedSize: MAX_SMALL_UPLOAD,
+				...(storage.getNativePolicy ? { nativePolicy: 1 } : {}) });
+			return;
+		case 'getNativePolicy':
+			if (!storage.getNativePolicy) return fail(ws, request.id, 'unsupported-operation', 'Native policy unavailable');
+			sendJson(ws, { id: request.id, type: 'result', ok: true, nativePolicy: await storage.getNativePolicy(request.projectId) });
+			return;
+		case 'beginNativeProject':
+			if (!storage.beginNativeProject) return fail(ws, request.id, 'unsupported-operation', 'Native policy unavailable');
+			await storage.beginNativeProject(request.projectId, request.nativeToken, request.writable);
+			sendJson(ws, { id: request.id, type: 'result', ok: true });
+			return;
+		case 'beginNativeTransaction':
+			if (!storage.beginNativeTransaction) return fail(ws, request.id, 'unsupported-operation', 'Native transactions unavailable');
+			await storage.beginNativeTransaction(request.projectId, request.nativeToken, request.transactionId, request.expectedHead ?? null);
+			sendJson(ws, { id: request.id, type: 'result', ok: true });
+			return;
+		case 'abortNativeTransaction':
+			if (!storage.abortNativeTransaction) return fail(ws, request.id, 'unsupported-operation', 'Native transactions unavailable');
+			sendJson(ws, { id: request.id, type: 'result', ok: true, ...await storage.abortNativeTransaction(request.projectId, request.nativeToken, request.transactionId) });
+			return;
+		case 'abortNativeProject':
+			if (!storage.abortNativeProject) return fail(ws, request.id, 'unsupported-operation', 'Native policy unavailable');
+			sendJson(ws, { id: request.id, type: 'result', ok: true, ...await storage.abortNativeProject(request.projectId, request.nativeToken) });
 			return;
 		case 'getCatalogue':
 			return sendBinaryResult(ws, request.id, await storage.getCatalogue());
@@ -124,7 +157,7 @@ async function handleRequest(ws, request) {
 			return beginObjectUpload(ws, request);
 		case 'commitHead':
 			return beginBufferedUpload(ws, request, (manifest) => storage.commitHead(
-				request.projectId, request.expectedHead ?? null, request.newRevision, manifest));
+				request.projectId, request.expectedHead ?? null, request.newRevision, manifest, request.nativeToken, request.transactionId));
 		default:
 			fail(ws, request.id, 'unsupported-operation', `Unsupported operation: ${String(request.op)}`);
 	}
@@ -132,41 +165,51 @@ async function handleRequest(ws, request) {
 
 async function startBridge() {
 	await storage.migrateLegacyPrefixes();
-	const server = new WebSocketServer({ host: '0.0.0.0', port: PORT });
+	const server = new WebSocketServer({ host: '0.0.0.0', port: PORT, maxPayload: MAX_SMALL_UPLOAD });
 	server.on('connection', (ws) => {
 		ws.upload = null;
-		ws.on('message', async (data, isBinary) => {
-			let requestId = ws.upload?.id ?? 'unknown';
-			try {
-				if (isBinary) {
-					const upload = ws.upload;
-					if (!upload) throw new Error('Unexpected binary frame');
-					const chunk = Buffer.from(data);
-					if (upload.received + chunk.length > upload.size) {
-						throw new Error('Binary upload exceeds declared size');
-					}
-					upload.received += chunk.length;
-					if (upload.stream) {
-						if (!upload.stream.write(chunk)) {
-							ws.pause();
-							await once(upload.stream, 'drain');
-							ws.resume();
+		let pending = Promise.resolve(), queued = 0;
+		ws.on('message', (data, isBinary) => {
+			queued += data.length;
+			if (queued > 32 * 1024 * 1024) { ws.terminate(); return; }
+			pending = pending.then(async () => {
+				queued -= data.length;
+				if (ws.readyState !== 1) return;
+				let requestId = ws.upload?.id ?? 'unknown';
+				try {
+					if (isBinary) {
+						const upload = ws.upload;
+						if (!upload) throw new Error('Unexpected binary frame');
+						const chunk = Buffer.from(data);
+						if (upload.received + chunk.length > upload.size) {
+							throw new Error('Binary upload exceeds declared size');
 						}
-					} else upload.chunks.push(chunk);
-					return;
+						upload.received += chunk.length;
+						armUploadTimer(ws);
+						if (upload.stream) {
+							if (!upload.stream.write(chunk)) {
+								ws.pause();
+								try { await once(upload.stream, 'drain'); } finally { ws.resume(); }
+							}
+						} else upload.chunks.push(chunk);
+						return;
+					}
+					const request = JSON.parse(data.toString('utf8'));
+					requestId = typeof request?.id === 'string' ? request.id : requestId;
+					await handleRequest(ws, request);
+				} catch (error) {
+					clearUploadTimer(ws);
+					if (ws.upload?.stream) ws.upload.stream.destroy(error);
+					ws.upload = null;
+					fail(ws, requestId,
+						typeof error?.code === 'string' ? error.code : 'request-failed',
+						error instanceof Error ? error.message : 'Request failed');
 				}
-				const request = JSON.parse(data.toString('utf8'));
-				requestId = typeof request?.id === 'string' ? request.id : requestId;
-				await handleRequest(ws, request);
-			} catch (error) {
-				if (ws.upload?.stream) ws.upload.stream.destroy(error);
-				ws.upload = null;
-				fail(ws, requestId,
-					typeof error?.code === 'string' ? error.code : 'request-failed',
-					error instanceof Error ? error.message : 'Request failed');
-			}
+			}).catch(() => ws.terminate());
 		});
+		ws.on('error', () => ws.terminate());
 		ws.on('close', () => {
+			clearUploadTimer(ws);
 			if (ws.upload?.stream) ws.upload.stream.destroy(new Error('WebSocket closed'));
 			ws.upload = null;
 		});
