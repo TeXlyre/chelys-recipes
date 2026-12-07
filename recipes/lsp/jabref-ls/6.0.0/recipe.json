@@ -4,7 +4,7 @@
   "name": "JabRef LSP",
   "iconUrl": "https://texlyre.github.io/chelys-recipes/recipes/lsp/jabref-ls/icon.svg",
   "description": "Language server for BibTeX and BibLaTeX, reporting integrity, key, and formatting problems.",
-  "notes": "BibTeX/BibLaTeX diagnostics from JabRef's language server (jabls). jabls communicates LSP over a TCP socket only, so it is run as a local TCP server and bridged to WebSocket via socat + lsp-ws-proxy. Docker mode bundles Java 21, JBang, socat, and the proxy and is the recommended option. System mode requires Java 21, JBang, socat, and cargo on the host. Tracks JabRef main (jablib 6.0-SNAPSHOT); jabls has no standalone pinned release, so this follows the in-development 6.0 line.",
+  "notes": "BibTeX/BibLaTeX diagnostics from JabRef's language server (jabls). jabls communicates LSP over a TCP socket only, so it is run as a local TCP server and bridged to WebSocket via socat + lsp-ws-proxy. Docker mode bundles Java 25, JBang, socat, and the proxy and is the recommended option. System mode requires Java 25, JBang, socat, and cargo on the host. Pins the launcher and its source files to JabRef v6.0-beta.2. jabls has no standalone release; the launcher still resolves jablib 6.0-SNAPSHOT, so 6.0.0 is a catalogue label, not a stable upstream jabls version.",
   "tags": [
     "bibtex",
     "biblatex",
@@ -14,7 +14,7 @@
   ],
   "author": "TeXlyre",
   "version": "6.0.0",
-  "lastUpdated": "2026-06-28T11:00:00Z",
+  "lastUpdated": "2026-12-07T00:00:00Z",
   "variables": [
     {
       "key": "wsPort",
@@ -43,14 +43,14 @@
           "args": [
             "trust",
             "add",
-            "https://raw.githubusercontent.com/JabRef/jabref/main/.jbang/"
+            "https://raw.githubusercontent.com/JabRef/jabref/v6.0-beta.2/.jbang/"
           ]
         },
         {
           "label": "Prefetch JabRef LSP",
           "command": "jbang",
           "args": [
-            "https://raw.githubusercontent.com/JabRef/jabref/main/.jbang/JabLsLauncher.java",
+            "https://raw.githubusercontent.com/JabRef/jabref/v6.0-beta.2/.jbang/JabLsLauncher.java",
             "--help"
           ]
         },
@@ -59,7 +59,7 @@
           "command": "cargo",
           "args": [
             "install",
-            "lsp-ws-proxy",
+            "lsp-ws-proxy@0.8.0",
             "--locked"
           ]
         }
@@ -68,7 +68,7 @@
         "command": "sh",
         "args": [
           "-c",
-          "jbang trust add https://raw.githubusercontent.com/JabRef/jabref/main/.jbang/ >/dev/null 2>&1 || true; jbang https://raw.githubusercontent.com/JabRef/jabref/main/.jbang/JabLsLauncher.java -p 2087 & while ! socat -T1 - TCP:127.0.0.1:2087 </dev/null >/dev/null 2>&1; do sleep 0.5; done; exec lsp-ws-proxy -l 127.0.0.1:${wsPort} -- socat STDIO TCP:127.0.0.1:2087"
+          "jbang trust add https://raw.githubusercontent.com/JabRef/jabref/v6.0-beta.2/.jbang/ >/dev/null 2>&1 || true; jbang https://raw.githubusercontent.com/JabRef/jabref/v6.0-beta.2/.jbang/JabLsLauncher.java -p 2087 & while ! socat -T1 - TCP:127.0.0.1:2087 </dev/null >/dev/null 2>&1; do sleep 0.5; done; exec lsp-ws-proxy -l 127.0.0.1:${wsPort} -- socat STDIO TCP:127.0.0.1:2087"
         ]
       },
       "uninstallSteps": [
@@ -77,7 +77,7 @@
           "command": "sh",
           "args": [
             "-c",
-            "jbang trust remove https://raw.githubusercontent.com/JabRef/jabref/main/.jbang/ >/dev/null 2>&1 || true"
+            "jbang trust remove https://raw.githubusercontent.com/JabRef/jabref/v6.0-beta.2/.jbang/ >/dev/null 2>&1 || true"
           ]
         }
       ]

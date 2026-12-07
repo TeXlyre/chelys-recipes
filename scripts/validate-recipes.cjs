@@ -457,6 +457,7 @@ class RecipeValidator {
 
     let totalRecipes = 0;
     let validRecipes = 0;
+    const defaultPortOwners = new Map();
 
     for (const categoryId of categoryDirs) {
       if (!validCategories.includes(categoryId)) {
@@ -502,7 +503,23 @@ class RecipeValidator {
             continue;
           }
 
-          this.log('info', 'Recipe validation passed', label);
+          const wsPort = manifest.variables?.find((variable) => variable.key === 'wsPort')?.default;
+          if (wsPort !== undefined && wsPort !== '') {
+            const port = Number(wsPort);
+            const owner = `${categoryId}/${recipeId}`;
+            const previous = defaultPortOwners.get(port);
+            if (!Number.isInteger(port) || port < 1 || port > 65535) {
+              this.log('error', `Invalid default WebSocket port ${wsPort}`, label);
+              recipeValid = false;
+            } else if (previous && previous !== owner) {
+              this.log('error', `Default WebSocket port ${port} already used by ${previous}`, label);
+              recipeValid = false;
+            } else {
+              defaultPortOwners.set(port, owner);
+            }
+          }
+
+          if (recipeValid) this.log('info', 'Recipe validation passed', label);
         }
 
         if (recipeValid) {

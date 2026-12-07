@@ -42,7 +42,7 @@ ADD https://unpkg.com/fflate@0.8.2/esm/browser.js /opt/chelys/node_modules/fflat
 COPY engine.cjs /opt/chelys/engine.cjs
 RUN chmod 0444 /opt/chelys/engine.cjs
 
-ENV WS_PORT=7046
+ENV WS_PORT=7043
 ENV CACHE_DIR=/workspace/.cache
 ENV ENGINE_ADAPTER=/opt/chelys/engine.cjs
 ENV ENGINE_TIMEOUT=120000
@@ -51,6 +51,6 @@ ENV TYPST_TS_BIN=typst-ts-cli
 
 WORKDIR /workspace
 
-EXPOSE 7046
+EXPOSE 7043
 
 ENTRYPOINT ["/opt/chelys/bin/node", "/opt/chelys/bridge.cjs"]

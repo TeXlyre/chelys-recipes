@@ -1,0 +1,127 @@
+{
+  "id": "harper-ls",
+  "type": "lsp",
+  "name": "Harper LS",
+  "iconUrl": "https://texlyre.github.io/chelys-recipes/recipes/lsp/harper-ls/icon.svg",
+  "description": "Offline grammar and spell checker for Markdown and plain text, exposed as a language server.",
+  "notes": "Harper LS is built from the pinned upstream release tag in system and Docker modes. The system install requires current stable Rust and Git.",
+  "tags": [
+    "grammar",
+    "spell-check",
+    "offline",
+    "prose",
+    "markdown"
+  ],
+  "author": "TeXlyre",
+  "version": "3.3.0",
+  "lastUpdated": "2026-12-07T00:00:00Z",
+  "variables": [
+    {
+      "key": "wsPort",
+      "label": "WebSocket port",
+      "kind": "number",
+      "default": "7000",
+      "help": "Port the WebSocket proxy listens on."
+    },
+    {
+      "key": "dialect",
+      "label": "English dialect",
+      "kind": "select",
+      "default": "American",
+      "options": [
+        "American",
+        "British",
+        "Australian",
+        "Canadian"
+      ],
+      "help": "Spelling dialect Harper checks against."
+    }
+  ],
+  "env": {},
+  "modes": [
+    {
+      "kind": "system",
+      "installSteps": [
+        {
+          "label": "Install Harper LS",
+          "command": "cargo",
+          "args": [
+            "install",
+            "--git",
+            "https://github.com/Automattic/harper.git",
+            "--tag",
+            "v3.3.0",
+            "harper-ls",
+            "--locked"
+          ]
+        },
+        {
+          "label": "Install WebSocket proxy",
+          "command": "cargo",
+          "args": [
+            "install",
+            "lsp-ws-proxy@0.8.0",
+            "--locked"
+          ]
+        }
+      ],
+      "runCommand": {
+        "command": "lsp-ws-proxy",
+        "args": [
+          "-l",
+          "127.0.0.1:${wsPort}",
+          "--",
+          "harper-ls",
+          "--stdio"
+        ]
+      },
+      "uninstallSteps": [
+        {
+          "label": "Remove Harper LS",
+          "command": "cargo",
+          "args": [
+            "uninstall",
+            "harper-ls"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "docker",
+      "image": "ghcr.io/texlyre/chelys-recipe-harper-ls:3.3.0",
+      "dockerfileUrl": "Dockerfile",
+      "buildSteps": [],
+      "runArgs": [
+        "-p",
+        "${wsPort}:${wsPort}",
+        "-e",
+        "WS_PORT=${wsPort}"
+      ]
+    },
+    {
+      "kind": "connect"
+    }
+  ],
+  "typeConfig": {
+    "configId": "harper-ls",
+    "fileExtensions": [
+      "tex",
+      "latex",
+      "typ",
+      "bib",
+      "md",
+      "txt"
+    ],
+    "languageIdMap": {
+      "tex": "markdown",
+      "latex": "markdown",
+      "typ": "markdown",
+      "bib": "markdown",
+      "md": "markdown",
+      "txt": "markdown"
+    },
+    "transportUrl": "ws://localhost:${wsPort}",
+    "contentLength": false,
+    "clientConfig": "{\"rootUri\":\"file:///\",\"workspaceFolders\":[],\"initializationOptions\":{\"harper-ls\":{\"dialect\":\"${dialect}\"}}}"
+  }
+}

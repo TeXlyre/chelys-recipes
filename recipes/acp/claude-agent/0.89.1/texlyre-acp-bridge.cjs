@@ -300,6 +300,19 @@ const fromClient = (line, agent) => {
 		return;
 	}
 
+	// Newer Claude adapters execute administrative slash commands outside the
+	// SDK tool allowlist. Restricted recipes must not expose those commands.
+	if (process.env.TEXLYRE_ACP_RESTRICT_LOCAL_COMMANDS === '1' && message.method === 'session/prompt') {
+		const blocks = message.params?.prompt;
+		const text = Array.isArray(blocks)
+			? blocks.filter((block) => block?.type === 'text').map((block) => block.text || '').join('')
+			: '';
+		if (/^\s*(?:\/[a-z][\w-]*(?=\s|$)|!)/i.test(text)) {
+			refuse(message, -32602, 'Native agent commands are disabled for this project');
+			return;
+		}
+	}
+
 	if (message.method === 'session/new') {
 		const params = isObject(message.params) ? message.params : {};
 		ignoredServers(params);

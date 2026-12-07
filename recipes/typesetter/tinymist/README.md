@@ -34,7 +34,7 @@ a PDF target is selected.
 
 ## Variables
 
-- `wsPort`: port the compile bridge listens on (default `7046`).
+- `wsPort`: port the compile bridge listens on (default `7043`).
 
 ## Notes
 

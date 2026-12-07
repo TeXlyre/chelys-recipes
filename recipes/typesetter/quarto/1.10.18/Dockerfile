@@ -54,7 +54,7 @@ COPY --from=bridge /opt/chelys /opt/chelys
 COPY engine.cjs /opt/chelys/engine.cjs
 RUN chmod 0444 /opt/chelys/engine.cjs
 
-ENV WS_PORT=7049
+ENV WS_PORT=7051
 ENV CACHE_DIR=/workspace/.cache
 ENV ENGINE_ADAPTER=/opt/chelys/engine.cjs
 ENV ENGINE_TIMEOUT=900000
@@ -65,6 +65,6 @@ ENV XDG_CACHE_HOME=/workspace/.cache
 
 WORKDIR /workspace
 
-EXPOSE 7049
+EXPOSE 7051
 
 ENTRYPOINT ["/opt/chelys/bin/node", "/opt/chelys/bridge.cjs"]

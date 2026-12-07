@@ -29,7 +29,7 @@ agent's messages pass through unchanged.
 
 | Key | Description | Default |
 | --- | --- | --- |
-| `wsPort` | Port the WebSocket proxy listens on | `7060` |
+| `wsPort` | Port the WebSocket proxy listens on | `7061` |
 | `anthropicApiKey` | Anthropic API key, passed to the agent as `ANTHROPIC_API_KEY` (secret) | empty: use the environment or a Claude login |
 
 Editable from the Chelys GUI after installing and re-applied on every run.

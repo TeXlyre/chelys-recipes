@@ -15,6 +15,7 @@ Harper LS treats them consistently as prose.
 
 | Version | Harper LS | Image |
 | --- | --- | --- |
+| `3.3.0` | 3.3.0 | `ghcr.io/texlyre/chelys-recipe-harper-ls:3.3.0` |
 | `2.7.0` | 2.7.0 | `ghcr.io/texlyre/chelys-recipe-harper-ls:2.7.0` |
 | `2.5.0` | 2.5.0 | `ghcr.io/texlyre/chelys-recipe-harper-ls:2.5.0` |
 | `2.4.0` | 2.4.0 | `ghcr.io/texlyre/chelys-recipe-harper-ls:2.4.0` |

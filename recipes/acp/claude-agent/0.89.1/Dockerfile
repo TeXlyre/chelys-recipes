@@ -4,7 +4,7 @@ ARG TARGETARCH
 ARG WEBSOCAT_VERSION=1.14.1
 ARG CLAUDE_AGENT_ACP_VERSION=0.89.1
 
-ENV WS_PORT=7060
+ENV WS_PORT=7061
 ENV TEXLYRE_ACP_WORKSPACE=/home/node/workspace
 
 RUN apt-get update \
@@ -30,6 +30,6 @@ COPY texlyre-acp-bridge.cjs session-meta.json /opt/texlyre-acp/
 USER node
 WORKDIR /home/node
 
-EXPOSE 7060
+EXPOSE 7061
 
 ENTRYPOINT ["sh", "-c", "exec websocat --text --exit-on-eof ws-l:0.0.0.0:$WS_PORT exec:node --exec-args /opt/texlyre-acp/texlyre-acp-bridge.cjs --session-meta /opt/texlyre-acp/session-meta.json claude-agent-acp"]

@@ -3,7 +3,7 @@
   "type": "typesetter",
   "name": "ConTeXt LMTX",
   "description": "Compiles ConTeXt LMTX documents to PDF with LuaMetaTeX, including SyncTeX support.",
-  "notes": "ConTeXt runs inside a Docker container alongside the shared Chelys typesetter bridge (ghcr.io/texlyre/chelys-typeset-bridge:1). The image uses the same texlive/texlive:latest-full base as the LaTeX TeX Live recipe. The context command uses LuaMetaTeX by default; the recipe does not pass --luatex. The engine adapter enables --synctex=repeat so the generated SyncTeX data is compatible with standard external SyncTeX consumers, then returns it through the generic compile-artifact protocol. The bridge keeps a per-connection working tree and only transfers changed project files after the first compile.",
+  "notes": "ConTeXt runs inside a Docker container alongside the shared Chelys typesetter bridge (ghcr.io/texlyre/chelys-typeset-bridge:1). The image uses the same texlive/texlive:TL2026-2026-10-18-full base as the LaTeX TeX Live recipe. The context command uses LuaMetaTeX by default; the recipe does not pass --luatex. The engine adapter enables --synctex=repeat so the generated SyncTeX data is compatible with standard external SyncTeX consumers, then returns it through the generic compile-artifact protocol. The bridge keeps a per-connection working tree and only transfers changed project files after the first compile.",
   "tags": [
     "context",
     "lmtx",
@@ -15,7 +15,7 @@
   ],
   "author": "TeXlyre",
   "version": "2026.0.0",
-  "lastUpdated": "2026-07-17T00:00:00Z",
+  "lastUpdated": "2026-12-07T00:00:00Z",
   "variables": [
     {
       "key": "wsPort",

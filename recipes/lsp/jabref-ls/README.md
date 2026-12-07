@@ -28,11 +28,11 @@ exposed; only `wsPort` is user-facing.
 ## Modes
 
 - **Docker** (recommended): builds a self-contained image (`Dockerfile`)
-  bundling Java 21, JBang, `socat`, and the proxy. The entrypoint starts
+  bundling Java 25, JBang, `socat`, and the proxy. The entrypoint starts
   `jabls` on the internal TCP port, waits for it, then serves the bridge on
   `${wsPort}`. No host toolchain needed.
 - **System**: starts `jabls` as a background TCP server and bridges it via
-  `socat` + `lsp-ws-proxy` in a single run command. Requires Java 21, JBang,
+  `socat` + `lsp-ws-proxy` in a single run command. Requires Java 25, JBang,
   `socat`, and `cargo` on the host.
 - **Connect**: attach to a bridge already listening on `${wsPort}`.
 
@@ -40,7 +40,7 @@ exposed; only `wsPort` is user-facing.
 
 - `jabls` is run from JabRef's `JabLsLauncher.java` directly from GitHub via
   JBang; the source is registered with `jbang trust add` so it runs
-  non-interactively. The first run downloads and compiles it.
+  non-interactively. The current launcher is pinned to `v6.0-beta.2`; its `jablib:6.0-SNAPSHOT` dependency is still resolved by JBang. The first run downloads and compiles it.
 - Changing `wsPort` updates the run command, Docker port mapping, and the
   `transportUrl` Chelys injects into TeXlyre. The internal TCP port is constant.
 - Diagnostics are read-only integrity checks; the server does not modify your

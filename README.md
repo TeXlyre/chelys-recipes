@@ -246,3 +246,7 @@ npm run pages-example
 MIT, except for the recipe icons, which are aggregated third-party works under
 their own licenses. See [`LICENSE`](LICENSE) and
 [`CONTRIBUTING.md#recipe-icons`](CONTRIBUTING.md#recipe-icons).
+
+### Recipe version convention
+
+Use the primary upstream package version as the recipe directory, manifest version and image tag. Companion tools and integration-only fixes update the existing primary-version recipe; use `lastUpdated` to identify the catalogue change and the image digest for immutable deployment. For tools without a compatible independent release number (e.g. JabRef LS, the annual TeX Live bundle and bundled ConTeXt), retain the documented catalogue label and disclose the actual upstream source or bundle. Historical upstream-version directories remain available.
