@@ -18,7 +18,7 @@
       "key": "wsPort",
       "label": "WebSocket port",
       "kind": "number",
-      "default": "7060",
+      "default": "7061",
       "help": "Port the WebSocket proxy listens on."
     },
     {

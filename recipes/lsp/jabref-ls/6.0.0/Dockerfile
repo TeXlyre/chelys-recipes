@@ -2,12 +2,12 @@ FROM rust:1.68.2-bullseye AS proxy-builder
 
 ENV CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
 
-RUN cargo install lsp-ws-proxy --locked --root /out
+RUN cargo install lsp-ws-proxy@0.8.0 --locked --root /out
 
 
-FROM eclipse-temurin:21-jdk-noble
+FROM eclipse-temurin:25-jdk-noble
 
-ARG JABREF_REF=main
+ARG JABREF_REF=v6.0-beta.2
 
 ENV JABREF_REF=${JABREF_REF}
 ENV WS_PORT=7021

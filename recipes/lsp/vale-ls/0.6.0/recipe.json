@@ -1,0 +1,145 @@
+{
+  "id": "vale-ls",
+  "type": "lsp",
+  "name": "Vale LS",
+  "description": "Configurable prose style linting with Vale, exposed as a language server.",
+  "notes": "Vale LS exposes Vale's configurable prose linting through LSP. It is designed for editorial style enforcement rather than general-purpose grammar. Vale requires a .vale.ini, a StylesPath, and a document to lint, so the Docker image ships a config at /workspace/.vale.ini with the proselint and write-good packages synced at build time; without a config no diagnostics are produced for any file type. The image also installs the Vale CLI on PATH, so installVale defaults to false and the server performs no downloads at startup. System mode builds the pinned Vale LS Git tag with Cargo and expects both a config and the Vale CLI on the host. Vale has no LaTeX parser: .tex is mapped to Markdown through a format association, with ignores for math and float environments so that equations do not produce spelling alerts. Docker bundles Vale CLI 3.30.0; install that CLI on PATH in system mode for matching behavior.",
+  "tags": [
+    "vale",
+    "style",
+    "prose",
+    "linting",
+    "editorial",
+    "markdown",
+    "asciidoc",
+    "restructuredtext",
+    "latex",
+    "tex"
+  ],
+  "author": "TeXlyre",
+  "version": "0.6.0",
+  "lastUpdated": "2026-12-07T00:00:00Z",
+  "variables": [
+    {
+      "key": "wsPort",
+      "label": "WebSocket port",
+      "kind": "number",
+      "default": "7005",
+      "help": "Port the WebSocket proxy listens on."
+    },
+    {
+      "key": "configPath",
+      "label": "Vale config path",
+      "kind": "text",
+      "default": "/workspace/.vale.ini",
+      "help": "Absolute path to a .vale.ini file. The Docker image ships one at /workspace/.vale.ini."
+    },
+    {
+      "key": "syncOnStartup",
+      "label": "Sync styles on startup",
+      "kind": "boolean",
+      "default": "false",
+      "help": "Run vale sync when the language server starts. The Docker image syncs its styles at build time."
+    },
+    {
+      "key": "installVale",
+      "label": "Let Vale LS manage the Vale CLI",
+      "kind": "boolean",
+      "default": "false",
+      "help": "Docker mode ships the Vale CLI on PATH. Enable for system mode if vale is not installed."
+    }
+  ],
+  "env": {},
+  "modes": [
+    {
+      "kind": "system",
+      "installSteps": [
+        {
+          "label": "Install Vale LS",
+          "command": "cargo",
+          "args": [
+            "install",
+            "--git",
+            "https://github.com/vale-cli/vale-ls.git",
+            "--tag",
+            "v0.6.0",
+            "--locked"
+          ]
+        },
+        {
+          "label": "Install WebSocket proxy",
+          "command": "cargo",
+          "args": [
+            "install",
+            "lsp-ws-proxy@0.8.0",
+            "--locked"
+          ]
+        }
+      ],
+      "runCommand": {
+        "command": "lsp-ws-proxy",
+        "args": [
+          "-l",
+          "127.0.0.1:${wsPort}",
+          "--",
+          "vale-ls"
+        ]
+      },
+      "uninstallSteps": [
+        {
+          "label": "Remove Vale LS",
+          "command": "cargo",
+          "args": [
+            "uninstall",
+            "vale-ls"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "docker",
+      "image": "ghcr.io/texlyre/chelys-recipe-vale-ls:0.6.0",
+      "dockerfileUrl": "Dockerfile",
+      "buildSteps": [],
+      "runArgs": [
+        "-p",
+        "${wsPort}:${wsPort}",
+        "-e",
+        "WS_PORT=${wsPort}"
+      ]
+    },
+    {
+      "kind": "connect"
+    }
+  ],
+  "typeConfig": {
+    "configId": "vale-ls",
+    "fileExtensions": [
+      "md",
+      "markdown",
+      "mdx",
+      "rst",
+      "adoc",
+      "asciidoc",
+      "html",
+      "txt",
+      "tex",
+      "latex"
+    ],
+    "languageIdMap": {
+      "md": "markdown",
+      "markdown": "markdown",
+      "mdx": "mdx",
+      "rst": "restructuredtext",
+      "adoc": "asciidoc",
+      "asciidoc": "asciidoc",
+      "html": "html",
+      "txt": "plaintext",
+      "tex": "latex",
+      "latex": "latex"
+    },
+    "transportUrl": "ws://localhost:${wsPort}",
+    "contentLength": false,
+    "clientConfig": "{\"rootUri\":\"file:///\",\"workspaceFolders\":[],\"initializationOptions\":{\"configPath\":\"${configPath}\",\"syncOnStartup\":${syncOnStartup},\"installVale\":${installVale}}}"
+  }
+}

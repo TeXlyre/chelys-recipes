@@ -20,7 +20,7 @@
             "key": "wsPort",
             "label": "WebSocket port",
             "kind": "number",
-            "default": "7046",
+            "default": "7043",
             "help": "Port the compile bridge listens on."
         },
         {

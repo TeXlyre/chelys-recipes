@@ -51,7 +51,7 @@ cached results are reused unless **Refresh execution cache** is set.
 
 ## Variables
 
-- `wsPort`: port the compile bridge listens on (default `7049`).
+- `wsPort`: port the compile bridge listens on (default `7051`).
 - `pythonPackages`: extra pip packages baked into the image, e.g.
   `scikit-learn seaborn`.
 - `includeR`: adds R with knitr and rmarkdown. Off by default.
@@ -70,7 +70,7 @@ Chelys builds the image locally instead of pulling it.
 ## Performance
 
 This is a heavy recipe, though less so than it looks: the base is the same
-`texlive/texlive:latest-full` used by the TeX Live, ConTeXt, PreTeXt, and Sphinx
+`texlive/texlive:TL2026-2026-10-18-full` used by the TeX Live, ConTeXt, PreTeXt, and Sphinx
 recipes, so Docker shares those layers with any of them you already have
 installed. A first render that executes a notebook can take minutes, so
 `ENGINE_TIMEOUT` is raised to 15 minutes.

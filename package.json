@@ -25,7 +25,8 @@
     "dev": "npm run build:api && npm run build",
     "build:pages-example": "npm run dev && cd example/github-pages-example && npm install",
     "pages-example": "cd example/github-pages-example && npm start",
-    "clean": "rm -rf dist api"
+    "clean": "rm -rf dist api",
+    "test": "node --test tests/*.test.cjs recipes/storage/garage-storage/*/*.test.cjs"
   },
   "files": [
     "dist/",

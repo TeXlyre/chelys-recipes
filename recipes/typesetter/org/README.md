@@ -3,8 +3,8 @@
 Exports [Org Mode](https://orgmode.org/) `.org` documents with GNU Emacs and
 exposes the workflow to TeXlyre over a local WebSocket compile bridge.
 
-The Docker image layers GNU Emacs and Org 9.8.7 on the same
-`texlive/texlive:latest-full` base used by the TeX Live and Sphinx recipes, then
+The Docker image layers GNU Emacs and Org 9.8.12 on the same
+`texlive/texlive:TL2026-2026-10-18-full` base used by the TeX Live and Sphinx recipes, then
 adds the shared [Chelys typesetter bridge](../../../bridges/typesetter/1/README.md) and an
 Org-specific engine adapter (`engine.cjs`). Org itself is pinned from GNU ELPA
 instead of relying on the older version bundled by the distribution's Emacs.
@@ -49,7 +49,7 @@ projects can use its grammar and spell checking alongside this typesetter.
 
 ## Modes
 
-- **Docker** (recommended): builds an image containing GNU Emacs, Org 9.8.7,
+- **Docker** (recommended): builds an image containing GNU Emacs, Org 9.8.12,
   TeX Live full, `latexmk`, and the bridge.
 - **Connect**: point TeXlyre at an existing Org compile bridge you run yourself.
 

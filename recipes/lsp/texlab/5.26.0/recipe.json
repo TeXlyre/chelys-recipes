@@ -14,7 +14,7 @@
   ],
   "author": "TeXlyre",
   "version": "5.26.0",
-  "lastUpdated": "2026-07-19T10:00:00Z",
+  "lastUpdated": "2026-12-07T00:00:00Z",
   "variables": [
     {
       "key": "wsPort",
@@ -47,7 +47,7 @@
           "command": "cargo",
           "args": [
             "install",
-            "lsp-ws-proxy",
+            "lsp-ws-proxy@0.8.0",
             "--locked"
           ]
         }

@@ -1,4 +1,4 @@
-ARG TEXLIVE_TAG=latest-full
+ARG TEXLIVE_TAG=TL2026-2026-10-18-full
 ARG NODE_VERSION=22
 
 FROM ghcr.io/texlyre/chelys-typeset-bridge:1 AS bridge

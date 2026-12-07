@@ -12,6 +12,7 @@ terminology, voice, spelling, and project-specific writing conventions.
 
 | Version | Vale LS | Image |
 | --- | --- | --- |
+| `0.6.0` | 0.6.0 | `ghcr.io/texlyre/chelys-recipe-vale-ls:0.6.0` |
 | `0.5.1` | 0.5.1 | `ghcr.io/texlyre/chelys-recipe-vale-ls:0.5.1` |
 
 The Dockerfile pins the upstream Git tag through `ARG VALE_LS_VERSION`,

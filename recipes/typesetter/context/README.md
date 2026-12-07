@@ -3,7 +3,7 @@
 Compiles [ConTeXt](https://www.contextgarden.net/) `.tex` documents to PDF and
 exposes the engine to TeXlyre over a local WebSocket compile bridge.
 
-The Docker image uses the same `texlive/texlive:latest-full` base as the TeX
+The Docker image uses the same `texlive/texlive:TL2026-2026-10-18-full` base as the TeX
 Live recipe, layered with the shared
 [Chelys typesetter bridge](../../../bridges/typesetter/1/README.md) and a ConTeXt-specific
 engine adapter (`engine.cjs`).
