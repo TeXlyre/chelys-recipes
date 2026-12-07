@@ -1,4 +1,4 @@
-ARG TEXLIVE_TAG=TL2026-2026-10-18-full
+ARG TEXLIVE_TAG=latest
 ARG SPHINX_VERSION=9.2.0
 
 FROM ghcr.io/texlyre/chelys-typeset-bridge:1 AS bridge
